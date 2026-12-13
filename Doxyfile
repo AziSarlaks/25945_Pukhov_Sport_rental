@@ -1,0 +1,8 @@
+PROJECT_NAME     = "Sport Equipment Rental"
+INPUT            = src
+OUTPUT_DIRECTORY = build
+HTML_OUTPUT      = doxygen
+EXTRACT_ALL      = YES
+GENERATE_LATEX   = NO
+HAVE_DOT         = NO
+QUIET            = YES
