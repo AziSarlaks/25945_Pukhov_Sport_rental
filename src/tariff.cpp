@@ -4,6 +4,7 @@ namespace rental {
 
 class DailyTariff final : public RentalTariff {
 public:
+    /// @brief Умножает суточную ставку на количество дней.
     qint64 price(qint64 dailyRate, int days) const override
     {
         return dailyRate * days;
@@ -12,6 +13,7 @@ public:
 
 class WeeklyTariff final : public RentalTariff {
 public:
+    /// @brief Считает каждую полную неделю по цене шести дней, остаток по обычной ставке.
     qint64 price(qint64 dailyRate, int days) const override
     {
         const int weeks = days / 7;
@@ -20,6 +22,7 @@ public:
     }
 };
 
+/// @brief Возвращает ссылку на выбранную стратегию расчёта.
 const RentalTariff &tariffFor(TariffKind kind)
 {
     static const DailyTariff daily;

@@ -9,11 +9,13 @@
 
 namespace rental {
 
+/// @brief Преобразует ошибку SQLite в исключение RentalError.
 static RentalError databaseError(const QSqlError &error)
 {
     return RentalError(QStringLiteral("Ошибка SQLite. %1").arg(error.text()));
 }
 
+/// @brief Подготавливает SQL-запрос, привязывает параметры и выполняет его.
 static QSqlQuery runQuery(const QSqlDatabase &database, const QString &sql,
                           std::initializer_list<QVariant> values = {})
 {
@@ -30,6 +32,7 @@ static QSqlQuery runQuery(const QSqlDatabase &database, const QString &sql,
     return query;
 }
 
+/// @brief Проверяет, возникла ли ошибка при чтении результата запроса.
 static void checkRead(const QSqlQuery &query)
 {
     if (query.lastError().isValid()) {
@@ -37,6 +40,7 @@ static void checkRead(const QSqlQuery &query)
     }
 }
 
+/// @brief Открывает указанную базу SQLite и подготавливает таблицы.
 RentalRepository::RentalRepository(const QString &databasePath)
     : connectionName_(QUuid::createUuid().toString(QUuid::WithoutBraces)),
       database_(QSqlDatabase::addDatabase("QSQLITE", connectionName_))
@@ -54,11 +58,13 @@ RentalRepository::RentalRepository(const QString &databasePath)
     }
 }
 
+/// @brief Закрывает соединение при уничтожении репозитория.
 RentalRepository::~RentalRepository()
 {
     closeConnection();
 }
 
+/// @brief Освобождает соединение и удаляет его из списка соединений Qt.
 void RentalRepository::closeConnection()
 {
     database_.close();
@@ -66,6 +72,7 @@ void RentalRepository::closeConnection()
     QSqlDatabase::removeDatabase(connectionName_);
 }
 
+/// @brief Включает внешние ключи и в одной транзакции создаёт таблицы и индекс.
 void RentalRepository::initialize()
 {
     runQuery(database_, QStringLiteral("PRAGMA foreign_keys = ON"));
@@ -101,6 +108,7 @@ void RentalRepository::initialize()
                 total INTEGER NOT NULL CHECK (total > 0)
             )
         )sql"));
+        // У одной вещи может быть только одна открытая аренда.
         runQuery(database_, QStringLiteral(R"sql(
             CREATE UNIQUE INDEX IF NOT EXISTS one_active_rental_per_item
             ON rentals (equipment_id) WHERE returned_on IS NULL
@@ -114,6 +122,7 @@ void RentalRepository::initialize()
     }
 }
 
+/// @brief Читает инвентарь и определяет доступность по открытым арендам.
 QList<Equipment> RentalRepository::equipment() const
 {
     auto query = runQuery(database_, QStringLiteral(R"sql(
@@ -133,6 +142,7 @@ QList<Equipment> RentalRepository::equipment() const
     return items;
 }
 
+/// @brief Загружает карточки клиентов.
 QList<Client> RentalRepository::clients() const
 {
     auto query = runQuery(database_, QStringLiteral("SELECT id, name, phone FROM clients ORDER BY id"));
@@ -146,6 +156,7 @@ QList<Client> RentalRepository::clients() const
     return clients;
 }
 
+/// @brief Загружает аренды вместе с названием вещи и именем клиента.
 QList<Rental> RentalRepository::rentals() const
 {
     auto query = runQuery(database_, QStringLiteral(R"sql(
@@ -168,6 +179,7 @@ QList<Rental> RentalRepository::rentals() const
     return rentals;
 }
 
+/// @brief Создаёт карточку при id == 0 или обновляет существующую.
 qint64 RentalRepository::saveEquipment(const Equipment &item)
 {
     if (item.id == 0) {
@@ -186,6 +198,7 @@ qint64 RentalRepository::saveEquipment(const Equipment &item)
     return item.id;
 }
 
+/// @brief Добавляет нового клиента или обновляет его карточку по id.
 qint64 RentalRepository::saveClient(const Client &client)
 {
     if (client.id == 0) {
@@ -202,6 +215,7 @@ qint64 RentalRepository::saveClient(const Client &client)
     return client.id;
 }
 
+// Добавляем аренду одним SQL-запросом с проверкой клиента, ставки и доступности.
 qint64 RentalRepository::openRental(const Equipment &item, qint64 clientId, const QDate &startedOn,
                                     const QDate &dueOn, TariffKind tariff, qint64 total)
 {
@@ -224,6 +238,7 @@ qint64 RentalRepository::openRental(const Equipment &item, qint64 clientId, cons
     return query.lastInsertId().toLongLong();
 }
 
+/// @brief Записывает дату возврата для существующей активной аренды.
 void RentalRepository::closeRental(qint64 rentalId, const QDate &returnedOn)
 {
     const QString date = returnedOn.toString(Qt::ISODate);

@@ -22,6 +22,7 @@ using rental::RentalRepository;
 using rental::RentalService;
 using rental::TariffKind;
 
+// Выполняет переданное действие в следующем модальном диалоге.
 template <typename UseDialog>
 static void inNextDialog(MainWindow &window, UseDialog useDialog)
 {
@@ -35,6 +36,7 @@ static void inNextDialog(MainWindow &window, UseDialog useDialog)
     });
 }
 
+// Находит кнопку по имени виджета и программно нажимает её.
 static void clickButton(QWidget &parent, const QString &name)
 {
     auto *button = parent.findChild<QPushButton *>(name);
@@ -43,6 +45,7 @@ static void clickButton(QWidget &parent, const QString &name)
     button->click();
 }
 
+// Нажимает кнопку подтверждения в форме.
 static void submit(QDialog &dialog)
 {
     auto *buttons = dialog.findChild<QDialogButtonBox *>("formButtons");
@@ -56,6 +59,7 @@ protected:
     RentalService service{repository};
 };
 
+// Проверяем весь путь от создания карточек до выдачи и возврата через формы.
 TEST_F(GuiTests, IssuesAndReturnsWithForms)
 {
     MainWindow window(service);
@@ -182,6 +186,7 @@ TEST_F(GuiTests, IssuesAndReturnsWithForms)
     ASSERT_TRUE(!rentals->isRowHidden(0));
 }
 
+// Проверяем отображение просрочки и недоступность занятого инвентаря.
 TEST_F(GuiTests, ShowsOverdueAndGuardsUnavailable)
 {
     const auto itemId = service.saveEquipment({0, "Ракетка", "Теннис", 25'000});
@@ -216,6 +221,7 @@ TEST_F(GuiTests, ShowsOverdueAndGuardsUnavailable)
     ASSERT_EQ(rentals->item(0, 1)->text(), QStringLiteral("Теннисная ракетка"));
 }
 
+// Проверяем, что после ошибки ввода пользователь может исправить форму.
 TEST_F(GuiTests, KeepsFormOpenOnValidationError)
 {
     MainWindow window(service);
@@ -245,6 +251,7 @@ TEST_F(GuiTests, KeepsFormOpenOnValidationError)
     ASSERT_EQ(service.equipment().first().name, QStringLiteral("Гандбольный мяч"));
 }
 
+// Запускает тесты интерфейса с QApplication.
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

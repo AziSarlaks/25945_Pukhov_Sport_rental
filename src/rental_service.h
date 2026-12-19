@@ -8,7 +8,7 @@ namespace rental {
 
 class RentalRepository;
 
-/// @brief Checks equipment and client details and applies the rental rules.
+/// @brief Проверяет данные и выполняет правила проката.
 class RentalService {
 public:
     explicit RentalService(RentalRepository &repository);
@@ -20,7 +20,7 @@ public:
     qint64 saveEquipment(Equipment item);
     qint64 saveClient(Client client);
 
-    /// @brief Calculates the price in kopecks before a rental is opened.
+    /// @brief Рассчитывает стоимость в копейках перед выдачей.
     static qint64 quote(qint64 dailyRate, int days, TariffKind tariff);
     qint64 issueRental(const Equipment &item, qint64 clientId, const QDate &startedOn,
                        int days, TariffKind tariff);

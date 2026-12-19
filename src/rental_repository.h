@@ -7,7 +7,7 @@
 
 namespace rental {
 
-/// @brief Repository pattern for storing and reading rental data in SQLite.
+/// @brief Паттерн Repository для чтения и записи данных в SQLite.
 class RentalRepository {
 public:
     explicit RentalRepository(const QString &databasePath);
@@ -23,7 +23,7 @@ public:
     qint64 saveEquipment(const Equipment &item);
     qint64 saveClient(const Client &client);
 
-    /// @brief Opens a rental if the item is available and the rate still matches.
+    /// @brief Оформляет аренду, если вещь свободна и ставка не изменилась.
     qint64 openRental(const Equipment &item, qint64 clientId, const QDate &startedOn,
                       const QDate &dueOn, TariffKind tariff, qint64 total);
     void closeRental(qint64 rentalId, const QDate &returnedOn);

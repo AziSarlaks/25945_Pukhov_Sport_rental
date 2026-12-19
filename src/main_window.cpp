@@ -30,21 +30,25 @@ namespace rental {
 
 const QLocale russian(QLocale::Russian, QLocale::Russia);
 
+/// @brief Форматирует сумму в копейках для отображения в рублях.
 static QString rublesText(qint64 kopecks)
 {
     return russian.toString(kopecks / 100.0, 'f', 2) + QStringLiteral(" ₽");
 }
 
+/// @brief Форматирует дату для вывода в интерфейсе.
 static QString dateText(const QDate &date)
 {
     return date.toString(QStringLiteral("dd.MM.yyyy"));
 }
 
+/// @brief Возвращает название тарифа для интерфейса.
 static QString tariffText(TariffKind tariff)
 {
     return tariff == TariffKind::Daily ? QStringLiteral("Посуточный") : QStringLiteral("Недельный");
 }
 
+/// @brief Преобразует статус аренды в текст для таблицы.
 static QString statusText(RentalStatus status)
 {
     switch (status) {
@@ -58,6 +62,7 @@ static QString statusText(RentalStatus status)
     return {};
 }
 
+/// @brief Показывает текст исключения в диалоговом окне.
 static void showError(QWidget *parent, const std::exception &error)
 {
     QMessageBox box(QMessageBox::Warning, "Ошибка операции", QString::fromUtf8(error.what()),
@@ -66,6 +71,7 @@ static void showError(QWidget *parent, const std::exception &error)
     box.exec();
 }
 
+/// @brief Подбирает ширину столбцов и растягивает указанные столбцы.
 static void setTableWidths(QTableWidget &table, std::initializer_list<int> stretchColumns)
 {
     auto *header = table.horizontalHeader();
@@ -75,6 +81,7 @@ static void setTableWidths(QTableWidget &table, std::initializer_list<int> stret
     }
 }
 
+/// @brief Добавляет строку в таблицу и заполняет её ячейки.
 static void appendRow(QTableWidget &table, const QStringList &values)
 {
     const int row = table.rowCount();
@@ -84,12 +91,14 @@ static void appendRow(QTableWidget &table, const QStringList &values)
     }
 }
 
+/// @brief Возвращает номер выделенной строки или -1, если ничего не выделено.
 static int selectedRow(const QTableWidget &table)
 {
     const auto selection = table.selectionModel()->selectedRows();
     return selection.isEmpty() ? -1 : selection.first().row();
 }
 
+/// @brief Подключает кнопки формы и закрывает диалог после успешного сохранения.
 template <typename SaveAction>
 static void connectFormButtons(QDialog &dialog, QDialogButtonBox &buttons,
                                const QString &acceptText, SaveAction save)
@@ -107,6 +116,7 @@ static void connectFormButtons(QDialog &dialog, QDialogButtonBox &buttons,
     });
 }
 
+/// @brief Создаёт виджеты окна и связывает кнопки с обработчиками.
 MainWindow::MainWindow(RentalService &service, QWidget *parent)
     : QMainWindow(parent), service_(service)
 {
@@ -155,6 +165,7 @@ MainWindow::MainWindow(RentalService &service, QWidget *parent)
     reloadTables();
 }
 
+/// @brief Получает данные из сервиса и заново заполняет таблицы.
 void MainWindow::reloadTables()
 {
     auto equipment = service_.equipment();
@@ -186,6 +197,7 @@ void MainWindow::reloadTables()
     filterRentals();
 }
 
+/// @brief Обновляет таблицы и показывает сообщение об операции.
 void MainWindow::refresh(const QString &message)
 {
     try {
@@ -196,6 +208,7 @@ void MainWindow::refresh(const QString &message)
     }
 }
 
+/// @brief Скрывает закрытые аренды, когда включён фильтр активных.
 void MainWindow::filterRentals()
 {
     const bool activeOnly = activeOnly_->isChecked();
@@ -205,6 +218,7 @@ void MainWindow::filterRentals()
     }
 }
 
+/// @brief Открывает форму добавления или изменения карточки инвентаря.
 void MainWindow::editEquipment(const Equipment &item)
 {
     const bool create = item.id == 0;
@@ -232,6 +246,7 @@ void MainWindow::editEquipment(const Equipment &item)
     }
 }
 
+/// @brief Открывает форму добавления или изменения карточки клиента.
 void MainWindow::editClient(const Client &client)
 {
     Ui::ClientForm form;
@@ -253,6 +268,7 @@ void MainWindow::editClient(const Client &client)
     }
 }
 
+/// @brief Открывает форму выдачи, показывает расчёт и оформляет аренду.
 void MainWindow::issueRental()
 {
     QList<Equipment> available;
@@ -284,9 +300,11 @@ void MainWindow::issueRental()
     form.tariff->addItem("Недельный (7 дней по цене 6)", static_cast<int>(TariffKind::Weekly));
     form.issuedOn->setText(dateText(today));
 
+    // Получаем тип тарифа из данных выпадающего списка.
     const auto selectedTariff = [&form] {
         return static_cast<TariffKind>(form.tariff->currentData().toInt());
     };
+    // Пересчитываем дату возврата и цену при изменении полей формы.
     const auto updateQuote = [&form, &available, today, selectedTariff] {
         const auto &item = available.at(form.equipment->currentIndex());
         const int days = form.days->value();
@@ -309,6 +327,7 @@ void MainWindow::issueRental()
     }
 }
 
+/// @brief Запрашивает подтверждение и регистрирует возврат через сервис.
 void MainWindow::returnRental(const Rental &rental)
 {
     const qint64 rentalId = rental.id;

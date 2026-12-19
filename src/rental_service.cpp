@@ -9,6 +9,7 @@
 
 namespace rental {
 
+/// @brief Проверяет допустимый диапазон суточной ставки в копейках.
 static void checkDailyRate(qint64 dailyRate)
 {
     if (dailyRate < 1 || dailyRate > maxDailyRate) {
@@ -16,26 +17,31 @@ static void checkDailyRate(qint64 dailyRate)
     }
 }
 
+/// @brief Сохраняет ссылку на репозиторий.
 RentalService::RentalService(RentalRepository &repository)
     : repository_(repository)
 {
 }
 
+/// @brief Получает список инвентаря из репозитория.
 QList<Equipment> RentalService::equipment() const
 {
     return repository_.equipment();
 }
 
+/// @brief Получает список клиентов из репозитория.
 QList<Client> RentalService::clients() const
 {
     return repository_.clients();
 }
 
+/// @brief Получает список аренд из репозитория.
 QList<Rental> RentalService::rentals() const
 {
     return repository_.rentals();
 }
 
+/// @brief Проверяет карточку инвентаря перед сохранением.
 qint64 RentalService::saveEquipment(Equipment item)
 {
     item.name = item.name.trimmed();
@@ -50,6 +56,7 @@ qint64 RentalService::saveEquipment(Equipment item)
     return repository_.saveEquipment(item);
 }
 
+/// @brief Проверяет имя и формат телефона перед сохранением клиента.
 qint64 RentalService::saveClient(Client client)
 {
     client.name = client.name.trimmed();
@@ -68,6 +75,7 @@ qint64 RentalService::saveClient(Client client)
     return repository_.saveClient(client);
 }
 
+// Проверяем ставку и срок, затем вызываем выбранную стратегию расчёта.
 qint64 RentalService::quote(qint64 dailyRate, int days, TariffKind tariff)
 {
     checkDailyRate(dailyRate);
@@ -77,6 +85,7 @@ qint64 RentalService::quote(qint64 dailyRate, int days, TariffKind tariff)
     return tariffFor(tariff).price(dailyRate, days);
 }
 
+/// @brief Рассчитывает стоимость и дату возврата, затем оформляет аренду.
 qint64 RentalService::issueRental(const Equipment &item, qint64 clientId, const QDate &startedOn,
                                   int days, TariffKind tariff)
 {
@@ -88,6 +97,7 @@ qint64 RentalService::issueRental(const Equipment &item, qint64 clientId, const 
     return repository_.openRental(item, clientId, startedOn, dueOn, tariff, total);
 }
 
+/// @brief Проверяет дату возврата и закрывает аренду через репозиторий.
 void RentalService::returnRental(qint64 rentalId, const QDate &returnedOn)
 {
     if (returnedOn.toString(Qt::ISODate).isEmpty()) {

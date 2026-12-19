@@ -15,6 +15,7 @@ using rental::maxDailyRate;
 using rental::maxRentalDays;
 
 struct Store {
+    // Создаёт репозиторий и сервис. По умолчанию база находится в памяти.
     explicit Store(const QString &path = ":memory:")
         : repository(path), service(repository)
     {
@@ -29,6 +30,7 @@ protected:
     Store store;
 };
 
+// Проверяем расчёты обоих тарифов, включая крайние значения.
 TEST(TariffTests, CalculatesBothTariffs)
 {
     EXPECT_EQ(RentalService::quote(12'550, 8, TariffKind::Daily), 100'400);
@@ -40,6 +42,7 @@ TEST(TariffTests, CalculatesBothTariffs)
     EXPECT_EQ(RentalService::quote(maxDailyRate, maxRentalDays, TariffKind::Daily), 36'500'000'000LL);
 }
 
+// Проверяем недопустимые ставки, сроки и неизвестный тариф.
 TEST(TariffTests, ChecksPriceAndDays)
 {
     EXPECT_THROW(RentalService::quote(0, 1, TariffKind::Daily), RentalError);
@@ -49,6 +52,7 @@ TEST(TariffTests, ChecksPriceAndDays)
     EXPECT_THROW(RentalService::quote(100, 1, static_cast<TariffKind>(2)), RentalError);
 }
 
+// Проверяем добавление и редактирование карточек, удаление пробелов по краям полей.
 TEST_F(RentalTests, SavesAndEditsCards)
 {
     auto &service = store.service;
@@ -79,6 +83,7 @@ TEST_F(RentalTests, SavesAndEditsCards)
     ASSERT_EQ(service.clients().first().phone, QStringLiteral("123-45"));
 }
 
+// Проверяем, что карточки с ошибками не сохраняются.
 TEST_F(RentalTests, RejectsInvalidCards)
 {
     auto &service = store.service;
@@ -102,6 +107,7 @@ TEST_F(RentalTests, RejectsInvalidCards)
     ASSERT_TRUE(service.clients().isEmpty());
 }
 
+// Проверяем выдачу, просрочку, возврат и повторную выдачу.
 TEST_F(RentalTests, IssuesReturnsAndRentsAgain)
 {
     auto &service = store.service;
@@ -137,6 +143,7 @@ TEST_F(RentalTests, IssuesReturnsAndRentsAgain)
     ASSERT_EQ(service.rentals().last().id, rentalId);
 }
 
+// Проверяем некорректные даты и повторный возврат.
 TEST_F(RentalTests, ChecksRentalDates)
 {
     auto &service = store.service;
@@ -164,6 +171,7 @@ TEST_F(RentalTests, ChecksRentalDates)
     ASSERT_EQ(service.rentals().first().returnedOn, start);
 }
 
+// Проверяем запрет двойной выдачи через два соединения с одной базой.
 TEST(RentalDatabaseTests, RefusesStaleAvailabilityAcrossConnections)
 {
     QTemporaryDir directory;
@@ -187,6 +195,7 @@ TEST(RentalDatabaseTests, RefusesStaleAvailabilityAcrossConnections)
     ASSERT_TRUE(!second.service.equipment().first().available);
 }
 
+// Проверяем отказ при изменившейся ставке и сохранение суммы аренды.
 TEST_F(RentalTests, RefusesStalePrice)
 {
     auto &service = store.service;
@@ -204,6 +213,7 @@ TEST_F(RentalTests, RefusesStalePrice)
     ASSERT_EQ(service.rentals().first().total, 90'000);
 }
 
+// Проверяем сохранение истории и доступности после повторного открытия базы.
 TEST(RentalDatabaseTests, KeepsHistoryAfterReopening)
 {
     QTemporaryDir directory;
@@ -233,6 +243,7 @@ TEST(RentalDatabaseTests, KeepsHistoryAfterReopening)
     ASSERT_EQ(third.service.rentals().first().total, 50'000);
 }
 
+// Проверяем обработку ошибок открытия базы и создания схемы.
 TEST(RentalDatabaseTests, ReportsOpenAndSchemaErrors)
 {
     QTemporaryDir directory;
@@ -251,6 +262,7 @@ TEST(RentalDatabaseTests, ReportsOpenAndSchemaErrors)
     ASSERT_EQ(QSqlDatabase::connectionNames(), connections);
 }
 
+// Запускает GoogleTest вместе с QCoreApplication.
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);

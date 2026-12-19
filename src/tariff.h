@@ -4,11 +4,12 @@
 
 namespace rental {
 
-/// @brief Strategy pattern for daily and weekly prices.
+/// @brief Паттерн Strategy для расчёта стоимости по разным тарифам.
 class RentalTariff {
 public:
+    /// @brief Позволяет удалять объекты производных классов через указатель на базовый класс.
     virtual ~RentalTariff() = default;
-    /// @brief Returns the price in kopecks for a valid rate and period.
+    /// @brief Возвращает стоимость в копейках для заданных ставки и срока.
     virtual qint64 price(qint64 dailyRate, int days) const = 0;
 };
 

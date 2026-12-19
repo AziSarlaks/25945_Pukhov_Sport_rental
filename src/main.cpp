@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QStandardPaths>
 
+/// @brief Запускает приложение, открывает базу и создаёт главное окно.
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
